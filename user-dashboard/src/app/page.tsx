@@ -174,8 +174,21 @@ export default function UserDashboard() {
 
   const submitOrder = async () => {
     try {
+      // 1. First, fetch all tables to find the correct tableId
+      const tablesResponse = await fetch('http://localhost:3001/api/tables');
+      if (!tablesResponse.ok) throw new Error('Failed to fetch tables');
+      
+      const tables = await tablesResponse.json();
+      const table = tables.find((t: any) => t.number === tableNumber);
+      
+      if (!table) {
+        alert(`Table number ${tableNumber} not found!`);
+        return;
+      }
+
+      // 2. Prepare the order data with the correct tableId
       const orderData = {
-        tableNumber,
+        tableId: table._id,
         items: cart.map(cartItem => ({
           productId: cartItem.item._id,
           quantity: cartItem.quantity,
