@@ -43,7 +43,8 @@ export interface OrderItem {
 
 export interface Order {
   _id: string;
-  tableId: string;
+  tableId: any; // Can be a string ID or a populated Table object
+  tableNumber?: string;
   table?: Table;
   items: OrderItem[];
   totalAmount: number;

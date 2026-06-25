@@ -1,11 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useProducts } from '@/hooks/useProducts'
 import { Plus, Edit, Trash2, Star, TrendingUp, Loader2, Image as ImageIcon } from 'lucide-react'
 import Sidebar from '@/components/Sidebar'
 import Image from 'next/image'
 import ImageUpload from '@/components/ImageUpload'
+import { toast } from 'react-hot-toast'
 
 export default function MenuPage() {
   const { products, loading, error, createProduct, updateProduct, deleteProduct } = useProducts()
@@ -22,6 +23,16 @@ export default function MenuPage() {
     image: ''
   })
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('add') === 'true') {
+        setShowAddModal(true)
+        window.history.replaceState({}, '', '/menu')
+      }
+    }
+  }, [])
+
   const categories = [
     { value: 'mains', label: 'Main Courses' },
     { value: 'appetizers', label: 'Appetizers' },
@@ -34,7 +45,7 @@ export default function MenuPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     try {
-      const productData = {
+      const productData: any = {
         ...formData,
         price: parseFloat(formData.price)
       }
@@ -49,8 +60,10 @@ export default function MenuPage() {
       if (editingProduct) {
         await updateProduct(editingProduct._id, productData)
         setEditingProduct(null)
+        toast.success('Product updated successfully!')
       } else {
         await createProduct(productData)
+        toast.success('Product created successfully!')
       }
       setFormData({
         name: '',
@@ -65,6 +78,7 @@ export default function MenuPage() {
       setShowAddModal(false)
     } catch (error) {
       console.error('Error saving product:', error)
+      toast.error('Failed to save product')
     }
   }
 
@@ -87,8 +101,10 @@ export default function MenuPage() {
     if (confirm('Are you sure you want to delete this menu item?')) {
       try {
         await deleteProduct(id)
+        toast.success('Product deleted')
       } catch (error) {
         console.error('Error deleting product:', error)
+        toast.error('Failed to delete product')
       }
     }
   }
@@ -96,24 +112,30 @@ export default function MenuPage() {
   const toggleRecommendation = async (product: any) => {
     try {
       await updateProduct(product._id, { isRecommended: !product.isRecommended })
+      toast.success(product.isRecommended ? 'Removed from recommended' : 'Added to recommended')
     } catch (error) {
       console.error('Error updating recommendation:', error)
+      toast.error('Failed to update recommendation')
     }
   }
 
   const toggleBestSeller = async (product: any) => {
     try {
       await updateProduct(product._id, { isBestSeller: !product.isBestSeller })
+      toast.success(product.isBestSeller ? 'Removed from best sellers' : 'Added to best sellers')
     } catch (error) {
       console.error('Error updating best seller:', error)
+      toast.error('Failed to update best seller')
     }
   }
 
   const toggleAvailability = async (product: any) => {
     try {
       await updateProduct(product._id, { isAvailable: !product.isAvailable })
+      toast.success(product.isAvailable ? 'Marked as unavailable' : 'Marked as available')
     } catch (error) {
       console.error('Error updating availability:', error)
+      toast.error('Failed to update availability')
     }
   }
 

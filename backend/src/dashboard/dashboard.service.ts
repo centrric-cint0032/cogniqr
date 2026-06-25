@@ -32,18 +32,21 @@ export class DashboardService {
       const recentOrders = orders
         .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
         .slice(0, 5)
-        .map(order => ({
-          _id: order._id,
-          tableNumber: order.tableNumber,
-          tableId: order.tableId,
-          customerName: order.customerName,
-          customerPhone: order.customerPhone,
-          items: order.items,
-          totalAmount: order.totalAmount,
-          status: order.status,
-          notes: order.notes,
-          createdAt: order.createdAt,
-        }));
+        .map(order => {
+          const table = tables.find(t => t._id.toString() === order.tableId.toString());
+          return {
+            _id: order._id,
+            tableNumber: table ? table.number : 'Unknown',
+            tableId: order.tableId,
+            customerName: order.customerName,
+            customerPhone: order.customerPhone,
+            items: order.items,
+            totalAmount: order.totalAmount,
+            status: order.status,
+            notes: order.notes,
+            createdAt: order.createdAt,
+          };
+        });
 
       return {
         stats: {

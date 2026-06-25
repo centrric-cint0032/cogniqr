@@ -13,6 +13,8 @@ import {
   XCircle
 } from 'lucide-react'
 import Sidebar from '@/components/Sidebar'
+import { useRouter } from 'next/navigation'
+import { useAuth } from '@/lib/auth-context'
 
 export default function OrdersPage() {
   const { 
@@ -27,8 +29,18 @@ export default function OrdersPage() {
     getOrdersByStatus 
   } = useOrders()
   
+  const { isAuthenticated, loading: authLoading } = useAuth()
+  const router = useRouter()
+  
   const [selectedStatus, setSelectedStatus] = useState('all')
   const [selectedOrder, setSelectedOrder] = useState<any>(null)
+
+  // Redirect if not logged in
+  if (!authLoading && !isAuthenticated) {
+    if (typeof window !== 'undefined') {
+      router.push('/login')
+    }
+  }
 
   const statusOptions = [
     { value: 'all', label: 'All Orders', count: orders.length },
@@ -202,7 +214,7 @@ export default function OrdersPage() {
                       <div className="flex-1">
                         <div className="flex items-center space-x-3 mb-2">
                           <h3 className="text-lg font-semibold text-gray-900">
-                            {order.customerName || `Table ${order.tableNumber}`}
+                            Table {order.tableNumber || order.tableId?.number || 'Unknown'}
                           </h3>
                           <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(order.status)}`}>
                             {order.status}
@@ -211,7 +223,6 @@ export default function OrdersPage() {
                         
                         <div className="text-sm text-gray-600 mb-3">
                           <p>Order #{order._id.slice(-6)} • {formatDate(order.createdAt)} at {formatTime(order.createdAt)}</p>
-                          {order.customerPhone && <p>Phone: {order.customerPhone}</p>}
                         </div>
 
                         {/* Order Items */}
@@ -221,18 +232,18 @@ export default function OrdersPage() {
                             {order.items?.map((item: any, index: number) => (
                               <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg">
                                 <div className="flex items-center space-x-3">
-                                  {item.product?.image && (
+                                  {(item.product?.image || item.productId?.image) && (
                                     <div className="w-10 h-10 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
                                       <img
-                                        src={item.product.image}
-                                        alt={item.product.name}
+                                        src={item.product?.image || item.productId?.image}
+                                        alt={item.product?.name || item.productId?.name}
                                         className="w-full h-full object-cover"
                                       />
                                     </div>
                                   )}
                                   <div>
                                     <p className="text-sm font-medium text-gray-900">
-                                      {item.product?.name || 'Unknown Item'}
+                                      {item.product?.name || item.productId?.name || 'Unknown Item'}
                                     </p>
                                     <p className="text-xs text-gray-500">
                                       Quantity: {item.quantity}
@@ -317,7 +328,7 @@ export default function OrdersPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <h3 className="text-sm font-medium text-gray-500">Order ID</h3>
-                    <p className="text-lg font-semibold">#{selectedOrder._id.slice(-6)}</p>
+                    <p className="text-lg font-semibold text-gray-900">#{selectedOrder._id.slice(-6)}</p>
                   </div>
                   <div>
                     <h3 className="text-sm font-medium text-gray-500">Status</h3>
@@ -326,8 +337,12 @@ export default function OrdersPage() {
                     </span>
                   </div>
                   <div>
-                    <h3 className="text-sm font-medium text-gray-500">Customer</h3>
-                    <p className="text-lg">{selectedOrder.customerName || `Table ${selectedOrder.tableNumber}`}</p>
+                    <h3 className="text-sm font-medium text-gray-500">Customer Details</h3>
+                    <p className="text-lg text-gray-900">{selectedOrder.customerName || 'Guest'}</p>
+                    {selectedOrder.customerPhone && (
+                      <p className="text-sm text-gray-600">{selectedOrder.customerPhone}</p>
+                    )}
+                    <p className="text-sm font-medium text-gray-500 mt-1">Table {selectedOrder.tableNumber || selectedOrder.tableId?.number || 'Unknown'}</p>
                   </div>
                   <div>
                     <h3 className="text-sm font-medium text-gray-500">Total Amount</h3>
@@ -342,20 +357,20 @@ export default function OrdersPage() {
                     {selectedOrder.items?.map((item: any, index: number) => (
                       <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                         <div className="flex items-center space-x-4">
-                          {item.product?.image && (
+                          {(item.product?.image || item.productId?.image) && (
                             <div className="w-16 h-16 bg-gray-200 rounded-lg overflow-hidden flex-shrink-0">
                               <img
-                                src={item.product.image}
-                                alt={item.product.name}
+                                src={item.product?.image || item.productId?.image}
+                                alt={item.product?.name || item.productId?.name}
                                 className="w-full h-full object-cover"
                               />
                             </div>
                           )}
                           <div>
-                            <p className="font-semibold text-gray-900">{item.product?.name || 'Unknown Item'}</p>
+                            <p className="font-semibold text-gray-900">{item.product?.name || item.productId?.name || 'Unknown Item'}</p>
                             <p className="text-sm text-gray-600">Quantity: {item.quantity}</p>
-                            {item.product?.description && (
-                              <p className="text-xs text-gray-500 mt-1">{item.product.description}</p>
+                            {(item.product?.description || item.productId?.description) && (
+                              <p className="text-xs text-gray-500 mt-1">{item.product?.description || item.productId?.description}</p>
                             )}
                           </div>
                         </div>

@@ -12,7 +12,7 @@ export class OrdersService {
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
     @InjectModel(Product.name) private productModel: Model<ProductDocument>,
     @InjectModel(Table.name) private tableModel: Model<TableDocument>,
-  ) {}
+  ) { }
 
   async create(createOrderDto: CreateOrderRequest): Promise<Order> {
     // Verify table exists
@@ -66,6 +66,8 @@ export class OrdersService {
     // Get all orders and filter out invalid ones
     const orders = await this.orderModel
       .find({})
+      .populate('tableId')
+      .populate('items.productId')
       .sort({ createdAt: -1 })
       .exec();
 

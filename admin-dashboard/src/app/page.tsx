@@ -9,7 +9,7 @@ import {
   QrCode, 
   ShoppingCart, 
   DollarSign, 
-  TrendingUp,
+  Settings,
   Clock,
   CheckCircle,
   AlertCircle,
@@ -165,7 +165,7 @@ export default function DashboardPage() {
           <div className="card">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-gray-900">Recent Orders</h2>
-              <button className="text-primary-600 hover:text-primary-700 text-sm font-medium">
+              <button onClick={() => router.push('/orders')} className="text-primary-600 hover:text-primary-700 text-sm font-medium">
                 View All
               </button>
             </div>
@@ -174,13 +174,13 @@ export default function DashboardPage() {
               {recentOrders.length === 0 ? (
                 <p className="text-gray-500 text-center py-8">No recent orders</p>
               ) : (
-                recentOrders.map((order) => (
+                recentOrders.slice(0, 5).map((order) => (
                   <div key={order._id} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div className="flex items-center space-x-3">
                       {getStatusIcon(order.status)}
                       <div>
                         <p className="font-medium text-gray-900">
-                          {order.customerName || `Table ${order.tableNumber}`}
+                          Table {order.tableNumber || order.tableId?.number || 'Unknown'}
                         </p>
                         <p className="text-sm text-gray-500">
                           {order.items?.length || 0} items • ${order.totalAmount?.toFixed(2) || '0.00'}
@@ -199,24 +199,44 @@ export default function DashboardPage() {
           </div>
 
           {/* Quick Actions */}
-          <div className="card">
+          <div className="card flex flex-col">
             <h2 className="text-xl font-semibold text-gray-900 mb-6">Quick Actions</h2>
-            <div className="space-y-3">
-              <button className="w-full flex items-center space-x-3 p-4 bg-primary-50 hover:bg-primary-100 rounded-lg transition-colors">
-                <QrCode className="h-5 w-5 text-primary-600" />
-                <span className="font-medium text-primary-700">Generate QR Codes</span>
+            <div className="grid grid-cols-2 gap-4 flex-1">
+              <button 
+                onClick={() => router.push('/tables')}
+                className="group flex flex-col items-center justify-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 rounded-xl transition-all shadow-sm hover:shadow-md border border-blue-100"
+              >
+                <div className="bg-white p-3 rounded-full mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                  <QrCode className="h-6 w-6 text-blue-600" />
+                </div>
+                <span className="font-semibold text-blue-900 text-sm">QR Codes</span>
               </button>
-              <button className="w-full flex items-center space-x-3 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors">
-                <Users className="h-5 w-5 text-green-600" />
-                <span className="font-medium text-green-700">Add Menu Item</span>
+              <button 
+                onClick={() => router.push('/menu?add=true')}
+                className="group flex flex-col items-center justify-center p-6 bg-gradient-to-br from-green-50 to-green-100 hover:from-green-100 hover:to-green-200 rounded-xl transition-all shadow-sm hover:shadow-md border border-green-100"
+              >
+                <div className="bg-white p-3 rounded-full mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                  <Users className="h-6 w-6 text-green-600" />
+                </div>
+                <span className="font-semibold text-green-900 text-sm">Add Item</span>
               </button>
-              <button className="w-full flex items-center space-x-3 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors">
-                <ShoppingCart className="h-5 w-5 text-purple-600" />
-                <span className="font-medium text-purple-700">View Orders</span>
+              <button 
+                onClick={() => router.push('/orders')}
+                className="group flex flex-col items-center justify-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 rounded-xl transition-all shadow-sm hover:shadow-md border border-purple-100"
+              >
+                <div className="bg-white p-3 rounded-full mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                  <ShoppingCart className="h-6 w-6 text-purple-600" />
+                </div>
+                <span className="font-semibold text-purple-900 text-sm">Orders</span>
               </button>
-              <button className="w-full flex items-center space-x-3 p-4 bg-yellow-50 hover:bg-yellow-100 rounded-lg transition-colors">
-                <TrendingUp className="h-5 w-5 text-yellow-600" />
-                <span className="font-medium text-yellow-700">View Analytics</span>
+              <button 
+                onClick={() => router.push('/settings')}
+                className="group flex flex-col items-center justify-center p-6 bg-gradient-to-br from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 rounded-xl transition-all shadow-sm hover:shadow-md border border-gray-100"
+              >
+                <div className="bg-white p-3 rounded-full mb-3 shadow-sm group-hover:scale-110 transition-transform">
+                  <Settings className="h-6 w-6 text-gray-600" />
+                </div>
+                <span className="font-semibold text-gray-900 text-sm">Settings</span>
               </button>
             </div>
           </div>

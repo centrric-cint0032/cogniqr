@@ -9,16 +9,16 @@ export function useOrders() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchOrders = async () => {
+  const fetchOrders = async (showLoadingIndicator = true) => {
     try {
-      setLoading(true)
+      if (showLoadingIndicator) setLoading(true)
       setError(null)
       const response = await apiClient.getOrders()
       setOrders(response)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to fetch orders')
     } finally {
-      setLoading(false)
+      if (showLoadingIndicator) setLoading(false)
     }
   }
 
@@ -94,10 +94,10 @@ export function useOrders() {
   }
 
   useEffect(() => {
-    fetchOrders()
+    fetchOrders(true) // Initial load shows spinner
     
-    // Refresh every 10 seconds
-    const interval = setInterval(fetchOrders, 10000)
+    // Refresh every 10 seconds silently
+    const interval = setInterval(() => fetchOrders(false), 10000)
     return () => clearInterval(interval)
   }, [])
 
