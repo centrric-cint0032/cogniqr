@@ -35,8 +35,15 @@ class ApiClient {
       ...options.headers,
     };
 
-    if (this.token) {
-      headers.Authorization = `Bearer ${this.token}`;
+    // Always try to get the latest token from localStorage
+    let currentToken = this.token;
+    if (typeof window !== 'undefined') {
+      const localToken = localStorage.getItem('token');
+      if (localToken) currentToken = localToken;
+    }
+
+    if (currentToken) {
+      headers.Authorization = `Bearer ${currentToken}`;
     }
 
     const response = await fetch(url, {

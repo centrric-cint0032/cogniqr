@@ -12,7 +12,8 @@ import {
   Settings, 
   LogOut,
   X,
-  ChevronLeft
+  ChevronLeft,
+  Receipt
 } from 'lucide-react'
 import Image from 'next/image'
 
@@ -100,6 +101,11 @@ export default function Sidebar({ children }: SidebarProps) {
       href: '/orders',
       icon: <ShoppingCart className="h-5 w-5" />,
       label: 'Orders'
+    },
+    {
+      href: '/billing',
+      icon: <Receipt className="h-5 w-5" />,
+      label: 'Tables & Billing'
     },
     {
       href: '/settings',

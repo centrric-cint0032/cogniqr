@@ -259,7 +259,7 @@ async function seedDatabase() {
         {
           tableId: dbTables[2]._id,
           items: [
-            { productId: dbProducts[0]._id, quantity: 1, price: 15.99 },
+            { productId: dbProducts[0]._id, quntity: 1, price: 15.99 },
             { productId: dbProducts[3]._id, quantity: 2, price: 5.50 }
           ],
           totalAmount: 26.99,
@@ -280,7 +280,7 @@ async function seedDatabase() {
   } catch (error) {
     console.error('❌ Error seeding database:', error);
   } finally {
-    await mongoose.disconnect();
+    await mongoose.disconnect();a
   }
 }
 

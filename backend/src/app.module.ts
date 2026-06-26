@@ -10,6 +10,8 @@ import { RestaurantsModule } from './restaurants/restaurants.module';
 import { UploadModule } from './upload/upload.module';
 import { DashboardModule } from './dashboard/dashboard.module';
 import { SeedModule } from './seed/seed.module';
+import { SessionsModule } from './sessions/sessions.module';
+import { SettingsModule } from './settings/settings.module';
 
 @Module({
   imports: [
@@ -25,8 +27,10 @@ import { SeedModule } from './seed/seed.module';
     OrdersModule,
         RestaurantsModule,
         UploadModule,
-        DashboardModule,
-        SeedModule,
+    DashboardModule,
+    SeedModule,
+    SessionsModule,
+    SettingsModule,
   ],
 })
 export class AppModule {}

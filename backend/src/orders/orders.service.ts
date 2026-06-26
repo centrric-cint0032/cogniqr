@@ -6,13 +6,16 @@ import { Product, ProductDocument } from '../schemas/product.schema';
 import { Table, TableDocument } from '../schemas/table.schema';
 import { CreateOrderRequest } from '../types/local';
 
+import { SessionsService } from '../sessions/sessions.service';
+
 @Injectable()
 export class OrdersService {
   constructor(
     @InjectModel(Order.name) private orderModel: Model<OrderDocument>,
     @InjectModel(Product.name) private productModel: Model<ProductDocument>,
     @InjectModel(Table.name) private tableModel: Model<TableDocument>,
-  ) { }
+    private sessionsService: SessionsService,
+  ) {}
 
   async create(createOrderDto: CreateOrderRequest): Promise<Order> {
     // Verify table exists
@@ -42,8 +45,11 @@ export class OrdersService {
       });
     }
 
+    const session = await this.sessionsService.findOrCreateSession(table._id.toString(), table.restaurantId);
+
     const order = new this.orderModel({
       tableId: createOrderDto.tableId,
+      sessionId: session._id,
       items: orderItems,
       totalAmount,
       customerName: createOrderDto.customerName,
@@ -51,7 +57,11 @@ export class OrdersService {
       notes: createOrderDto.notes,
     });
 
-    return order.save();
+    const savedOrder = await order.save();
+    
+    await this.sessionsService.addOrderToSession(session._id.toString(), savedOrder._id.toString(), totalAmount);
+
+    return savedOrder;
   }
 
   async findAll(restaurantId?: string): Promise<Order[]> {

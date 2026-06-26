@@ -20,6 +20,9 @@ export class Table {
   @Prop({ default: true })
   isActive: boolean;
 
+  @Prop({ type: Types.ObjectId, ref: 'TableSession' })
+  activeSessionId?: string;
+
   _id: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;

@@ -1,257 +1,126 @@
 'use client'
 
-import { useState } from 'react'
-import { useAuth } from '@/lib/auth-context'
-import { Settings, User, Bell, Shield, Palette, Save, Loader2 } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Save } from 'lucide-react'
+import { toast } from 'react-hot-toast'
 import Sidebar from '@/components/Sidebar'
 
 export default function SettingsPage() {
-  const { user, logout } = useAuth()
+  const [taxRate, setTaxRate] = useState<string>('0')
+  const [taxType, setTaxType] = useState<'inclusive' | 'exclusive'>('exclusive')
   const [loading, setLoading] = useState(false)
-  const [activeTab, setActiveTab] = useState('profile')
+  const [initialLoading, setInitialLoading] = useState(true)
 
-  const tabs = [
-    { id: 'profile', label: 'Profile', icon: <User className="h-5 w-5" /> },
-    { id: 'notifications', label: 'Notifications', icon: <Bell className="h-5 w-5" /> },
-    { id: 'security', label: 'Security', icon: <Shield className="h-5 w-5" /> },
-    { id: 'appearance', label: 'Appearance', icon: <Palette className="h-5 w-5" /> }
-  ]
+  useEffect(() => {
+    fetchSettings()
+  }, [])
+
+  const fetchSettings = async () => {
+    try {
+      const response = await fetch('http://localhost:3001/settings?restaurantId=default-restaurant')
+      const data = await response.json()
+      if (data) {
+        setTaxRate(data.taxRate.toString())
+        setTaxType(data.taxType)
+      }
+    } catch (error) {
+      console.error('Error fetching settings:', error)
+      toast.error('Failed to load settings')
+    } finally {
+      setInitialLoading(false)
+    }
+  }
 
   const handleSave = async () => {
     setLoading(true)
-    // Simulate save operation
-    await new Promise(resolve => setTimeout(resolve, 1000))
-    setLoading(false)
+    try {
+      const response = await fetch('http://localhost:3001/settings?restaurantId=default-restaurant', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          taxRate: parseFloat(taxRate) || 0,
+          taxType,
+        }),
+      })
+
+      if (!response.ok) throw new Error('Failed to save settings')
+      toast.success('Settings saved successfully!')
+    } catch (error) {
+      console.error('Error saving settings:', error)
+      toast.error('Failed to save settings')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
     <Sidebar>
-      <div className="p-6">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-navy-800">Settings</h1>
-          <p className="text-gray-600 mt-2">Manage your account and application preferences</p>
+      <div className="p-8 max-w-4xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">Settings</h1>
+            <p className="text-gray-500 mt-2">Manage your restaurant's tax and billing configuration.</p>
+          </div>
+          <button
+            onClick={handleSave}
+            disabled={loading}
+            className="flex items-center space-x-2 bg-primary-600 text-white px-6 py-2.5 rounded-lg hover:bg-primary-700 transition-colors disabled:opacity-50"
+          >
+            <Save className="h-5 w-5" />
+            <span>{loading ? 'Saving...' : 'Save Settings'}</span>
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Sidebar */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-              <nav className="space-y-2">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                      activeTab === tab.id
-                        ? 'bg-primary-100 text-primary-700'
-                        : 'text-gray-600 hover:bg-gray-100'
-                    }`}
-                  >
-                    {tab.icon}
-                    <span className="font-medium">{tab.label}</span>
-                  </button>
-                ))}
-              </nav>
-            </div>
+        {initialLoading ? (
+          <div className="flex justify-center items-center h-64">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
           </div>
-
-          {/* Content */}
-          <div className="lg:col-span-3">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-              {/* Profile Tab */}
-              {activeTab === 'profile' && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Profile Information</h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Full Name
-                        </label>
-                        <input
-                          type="text"
-                          defaultValue={user?.name || ''}
-                          className="input-field"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Email Address
-                        </label>
-                        <input
-                          type="email"
-                          defaultValue={user?.email || ''}
-                          className="input-field"
-                          disabled
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Role
-                        </label>
-                        <input
-                          type="text"
-                          defaultValue={user?.role || ''}
-                          className="input-field"
-                          disabled
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Restaurant ID
-                        </label>
-                        <input
-                          type="text"
-                          defaultValue={user?.restaurantId || 'N/A'}
-                          className="input-field"
-                          disabled
-                        />
-                      </div>
-                    </div>
-                  </div>
+        ) : (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-8">
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900 mb-4">Tax Configuration</h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Tax Rate (%)
+                  </label>
+                  <input
+                    type="number"
+                    value={taxRate}
+                    onChange={(e) => setTaxRate(e.target.value)}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-shadow"
+                    placeholder="e.g. 5"
+                    step="0.01"
+                    min="0"
+                  />
+                  <p className="text-sm text-gray-500 mt-2">The percentage of tax applied to orders.</p>
                 </div>
-              )}
 
-              {/* Notifications Tab */}
-              {activeTab === 'notifications' && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Notification Preferences</h2>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="text-sm font-medium text-gray-900">New Orders</h3>
-                          <p className="text-sm text-gray-500">Get notified when new orders are placed</p>
-                        </div>
-                        <input type="checkbox" defaultChecked className="h-4 w-4 text-primary-600" />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="text-sm font-medium text-gray-900">Order Updates</h3>
-                          <p className="text-sm text-gray-500">Get notified when order status changes</p>
-                        </div>
-                        <input type="checkbox" defaultChecked className="h-4 w-4 text-primary-600" />
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="text-sm font-medium text-gray-900">System Alerts</h3>
-                          <p className="text-sm text-gray-500">Get notified about system maintenance and updates</p>
-                        </div>
-                        <input type="checkbox" defaultChecked className="h-4 w-4 text-primary-600" />
-                      </div>
-                    </div>
-                  </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Tax Type
+                  </label>
+                  <select
+                    value={taxType}
+                    onChange={(e) => setTaxType(e.target.value as 'inclusive' | 'exclusive')}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-shadow bg-white"
+                  >
+                    <option value="exclusive">Exclusive (Added to Subtotal)</option>
+                    <option value="inclusive">Inclusive (Included in Item Price)</option>
+                  </select>
+                  <p className="text-sm text-gray-500 mt-2">
+                    {taxType === 'exclusive' 
+                      ? 'Tax will be added on top of the menu prices.'
+                      : 'Menu prices already include this tax amount.'}
+                  </p>
                 </div>
-              )}
-
-              {/* Security Tab */}
-              {activeTab === 'security' && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Security Settings</h2>
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Current Password
-                        </label>
-                        <input
-                          type="password"
-                          className="input-field"
-                          placeholder="Enter current password"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          New Password
-                        </label>
-                        <input
-                          type="password"
-                          className="input-field"
-                          placeholder="Enter new password"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Confirm New Password
-                        </label>
-                        <input
-                          type="password"
-                          className="input-field"
-                          placeholder="Confirm new password"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Appearance Tab */}
-              {activeTab === 'appearance' && (
-                <div className="space-y-6">
-                  <div>
-                    <h2 className="text-xl font-semibold text-gray-900 mb-4">Appearance Settings</h2>
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Theme
-                        </label>
-                        <select className="input-field">
-                          <option value="light">Light</option>
-                          <option value="dark">Dark</option>
-                          <option value="auto">Auto</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Language
-                        </label>
-                        <select className="input-field">
-                          <option value="en">English</option>
-                          <option value="es">Spanish</option>
-                          <option value="fr">French</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Timezone
-                        </label>
-                        <select className="input-field">
-                          <option value="UTC">UTC</option>
-                          <option value="EST">Eastern Time</option>
-                          <option value="PST">Pacific Time</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Save Button */}
-              <div className="flex justify-end pt-6 border-t border-gray-200">
-                <button
-                  onClick={handleSave}
-                  disabled={loading}
-                  className="btn-primary flex items-center space-x-2 disabled:opacity-50"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Saving...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Save className="h-4 w-4" />
-                      <span>Save Changes</span>
-                    </>
-                  )}
-                </button>
               </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
     </Sidebar>
   )
 }
-

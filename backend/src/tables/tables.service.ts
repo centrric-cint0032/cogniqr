@@ -37,7 +37,18 @@ export class TablesService {
 
   async findAll(restaurantId?: string): Promise<Table[]> {
     const filter = restaurantId ? { restaurantId } : {};
-    return this.tableModel.find(filter).populate('restaurantId').exec();
+    return this.tableModel.find(filter)
+      .populate('restaurantId')
+      .populate({
+        path: 'activeSessionId',
+        populate: {
+          path: 'orders',
+          populate: {
+            path: 'items.productId',
+          }
+        }
+      })
+      .exec();
   }
 
   async findOne(id: string): Promise<Table | null> {

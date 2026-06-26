@@ -6,6 +6,8 @@ import { Order, OrderSchema } from '../schemas/order.schema';
 import { Product, ProductSchema } from '../schemas/product.schema';
 import { Table, TableSchema } from '../schemas/table.schema';
 
+import { SessionsModule } from '../sessions/sessions.module';
+
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -13,6 +15,7 @@ import { Table, TableSchema } from '../schemas/table.schema';
       { name: Product.name, schema: ProductSchema },
       { name: Table.name, schema: TableSchema },
     ]),
+    SessionsModule,
   ],
   controllers: [OrdersController],
   providers: [OrdersService],

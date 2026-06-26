@@ -27,6 +27,9 @@ export class Order {
   @Prop()
   tableNumber?: string;
 
+  @Prop({ type: Types.ObjectId, ref: 'TableSession' })
+  sessionId?: string;
+
   @Prop({ required: true, type: [OrderItemSchema] })
   items: OrderItem[];
 
