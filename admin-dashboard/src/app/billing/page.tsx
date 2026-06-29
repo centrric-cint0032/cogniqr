@@ -28,7 +28,7 @@ export default function BillingPage() {
 
   const fetchTables = async () => {
     try {
-      const response = await fetch('http://localhost:3001/tables?restaurantId=default-restaurant')
+      const response = await fetch('http://localhost:3001/api/tables')
       const data = await response.json()
       setTables(data)
       
@@ -53,7 +53,7 @@ export default function BillingPage() {
     setProcessingPayment(true)
     
     try {
-      const response = await fetch(`http://localhost:3001/sessions/${selectedSession._id}/pay`, {
+      const response = await fetch(`http://localhost:3001/api/sessions/${selectedSession._id}/pay`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ paymentMethod: method })
@@ -153,7 +153,7 @@ export default function BillingPage() {
                 {selectedSession.orders?.map((order: any, idx: number) => (
                   <div key={order._id} className="bg-gray-50 rounded-lg p-4 border border-gray-100">
                     <div className="flex justify-between items-center mb-3 pb-2 border-b border-gray-200">
-                      <span className="text-xs font-semibold text-gray-500 uppercase">Order {idx + 1}</span>
+                      <span className="text-xs font-semibold text-gray-500 uppercase">Order #{order._id?.slice(-6) || (idx + 1)}</span>
                       <span className="text-xs text-gray-400">{new Date(order.createdAt).toLocaleTimeString()}</span>
                     </div>
                     <div className="space-y-3">

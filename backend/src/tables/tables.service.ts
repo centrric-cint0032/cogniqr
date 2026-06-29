@@ -43,8 +43,10 @@ export class TablesService {
         path: 'activeSessionId',
         populate: {
           path: 'orders',
+          model: 'Order',
           populate: {
             path: 'items.productId',
+            model: 'Product'
           }
         }
       })

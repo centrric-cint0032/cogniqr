@@ -17,7 +17,7 @@ export default function SettingsPage() {
 
   const fetchSettings = async () => {
     try {
-      const response = await fetch('http://localhost:3001/settings?restaurantId=default-restaurant')
+      const response = await fetch('http://localhost:3001/api/settings?restaurantId=default-restaurant')
       const data = await response.json()
       if (data) {
         setTaxRate(data.taxRate.toString())
@@ -34,7 +34,7 @@ export default function SettingsPage() {
   const handleSave = async () => {
     setLoading(true)
     try {
-      const response = await fetch('http://localhost:3001/settings?restaurantId=default-restaurant', {
+      const response = await fetch('http://localhost:3001/api/settings?restaurantId=default-restaurant', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -90,7 +90,7 @@ export default function SettingsPage() {
                     type="number"
                     value={taxRate}
                     onChange={(e) => setTaxRate(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-shadow"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-shadow bg-white text-gray-900"
                     placeholder="e.g. 5"
                     step="0.01"
                     min="0"
@@ -105,7 +105,7 @@ export default function SettingsPage() {
                   <select
                     value={taxType}
                     onChange={(e) => setTaxType(e.target.value as 'inclusive' | 'exclusive')}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-shadow bg-white"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-shadow bg-white text-gray-900"
                   >
                     <option value="exclusive">Exclusive (Added to Subtotal)</option>
                     <option value="inclusive">Inclusive (Included in Item Price)</option>
